@@ -25,7 +25,7 @@ Undo is intentionally crop-only. It covers draw, drag, resize, nudge, numeric cr
 
 ## Bundled Sample
 
-The included sample spritesheet is original geometric placeholder art created for this repository. It is not AI-generated and does not depend on third-party copyrighted artwork.
+The included sample spritesheet is AI-generated geometric placeholder art created for this repository.
 
 ## Import Your Own Spritesheet
 
@@ -35,18 +35,18 @@ Use **Import Project JSON** to load a saved project. A project looks like:
 
 ```json
 {
-  "version": 1,
-  "projectName": "My Project",
-  "spritesheet": {
-    "name": "sprites.png",
-    "url": "examples/sprites.png",
-    "width": 768,
-    "height": 512
-  },
-  "items": [{ "id": "sprite", "name": "Sprite" }],
-  "crops": {
-    "sprite": { "x": 40, "y": 40, "w": 128, "h": 128 }
-  }
+	"version": 1,
+	"projectName": "My Project",
+	"spritesheet": {
+		"name": "sprites.png",
+		"url": "examples/sprites.png",
+		"width": 768,
+		"height": 512
+	},
+	"items": [{ "id": "sprite", "name": "Sprite" }],
+	"crops": {
+		"sprite": { "x": 40, "y": 40, "w": 128, "h": 128 }
+	}
 }
 ```
 
