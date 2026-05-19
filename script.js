@@ -34,7 +34,7 @@ const DEFAULT_PROJECT = {
 const app = {
   project: cloneProject(DEFAULT_PROJECT),
   defaultCrops: cloneCrops(DEFAULT_PROJECT.crops),
-  selectedId: "sword",
+  selectedId: "sun",
   image: new Image(),
   imageObjectUrl: null,
   imageWidth: 1024,
@@ -493,6 +493,7 @@ function handleZoomRange(event) {
 }
 
 function handleCanvasWheel(event) {
+  if (!event.shiftKey) return;
   event.preventDefault();
   const rect = els.sheetCanvas.getBoundingClientRect();
   const oldZoom = app.zoom;

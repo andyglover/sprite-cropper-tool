@@ -16,7 +16,7 @@ The bundled sample loads `examples/sample-project.json` and `examples/sample-spr
 - Move a crop by dragging its box.
 - Resize the selected crop with its handles.
 - Pan with right-drag, `Space + drag`, or middle-drag.
-- Zoom with the wheel or the zoom slider.
+- Zoom with `Shift + wheel` or the zoom slider.
 - Nudge with arrow keys. Hold `Shift` to move 10px at a time.
 - Resize with `Ctrl + Arrow` or `Cmd + Arrow`.
 - Undo crop edits with `Ctrl + Z`, `Cmd + Z`, or the `Undo` button.
