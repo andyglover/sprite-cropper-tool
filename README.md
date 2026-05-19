@@ -15,7 +15,7 @@ The bundled sample loads `examples/sample-project.json` and `examples/sample-spr
 - Draw a new crop by dragging on empty canvas space.
 - Move a crop by dragging its box.
 - Resize the selected crop with its handles.
-- Pan with `Space + drag`. Middle-drag also pans.
+- Pan with right-drag, `Space + drag`, or middle-drag.
 - Zoom with the wheel or the zoom slider.
 - Nudge with arrow keys. Hold `Shift` to move 10px at a time.
 - Resize with `Ctrl + Arrow` or `Cmd + Arrow`.

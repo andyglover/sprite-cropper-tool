@@ -344,6 +344,7 @@ function initControls() {
   els.sheetCanvas.addEventListener("pointerup", endCanvasInteraction);
   els.sheetCanvas.addEventListener("pointercancel", endCanvasInteraction);
   els.sheetCanvas.addEventListener("wheel", handleCanvasWheel, { passive: false });
+  els.sheetCanvas.addEventListener("contextmenu", (event) => event.preventDefault());
   els.sheetViewport.addEventListener("keydown", handleCropperKeydown);
   els.sheetViewport.addEventListener("keyup", handleCropperKeyup);
   els.zoomRange.addEventListener("input", handleZoomRange);
@@ -531,7 +532,7 @@ function handleCanvasPointerDown(event) {
   const hit = getHandleHit(point.x, point.y);
   const crop = { ...getSelectedCrop() };
 
-  if (event.button === 1 || app.spaceDown) {
+  if (event.button === 1 || event.button === 2 || app.spaceDown) {
     event.preventDefault();
     app.interaction = { type: "pan", startX: point.x, startY: point.y, panX: app.panX, panY: app.panY };
     return;
