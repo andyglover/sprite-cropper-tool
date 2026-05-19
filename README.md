@@ -4,6 +4,12 @@ Sprite Cropper is a standalone browser tool for drawing crop rectangles on a spr
 
 It is plain HTML, CSS, and JavaScript. There is no npm install, build step, backend server, CDN, analytics, or remote script.
 
+## Screenshots
+
+![Sprite Cropper workspace with sample crops](examples/Screenshot1.png)
+
+![Crop precision and export controls](examples/Screenshot2.png)
+
 ## Open Locally
 
 Open `index.html` in a browser.
