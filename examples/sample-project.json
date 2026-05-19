@@ -1,0 +1,30 @@
+{
+  "version": 1,
+  "projectName": "Sprite Cropper Sample",
+  "spritesheet": {
+    "name": "sample-spritesheet.png",
+    "url": "examples/sample-spritesheet.png",
+    "width": 768,
+    "height": 512
+  },
+  "items": [
+    { "id": "sun", "name": "Sun" },
+    { "id": "moon", "name": "Moon" },
+    { "id": "star", "name": "Star" },
+    { "id": "gem", "name": "Gem" },
+    { "id": "leaf", "name": "Leaf" },
+    { "id": "bolt", "name": "Bolt" },
+    { "id": "drop", "name": "Drop" },
+    { "id": "ring", "name": "Ring" }
+  ],
+  "crops": {
+    "sun": { "x": 40, "y": 40, "w": 128, "h": 128 },
+    "moon": { "x": 224, "y": 40, "w": 128, "h": 128 },
+    "star": { "x": 408, "y": 40, "w": 128, "h": 128 },
+    "gem": { "x": 592, "y": 40, "w": 128, "h": 128 },
+    "leaf": { "x": 40, "y": 296, "w": 128, "h": 128 },
+    "bolt": { "x": 224, "y": 296, "w": 128, "h": 128 },
+    "drop": { "x": 408, "y": 296, "w": 128, "h": 128 },
+    "ring": { "x": 592, "y": 296, "w": 128, "h": 128 }
+  }
+}
