@@ -376,6 +376,12 @@ function initControls() {
 }
 
 function handleItemListClick(event) {
+  const deleteButton = event.target.closest("[data-delete-item-id]");
+  if (deleteButton) {
+    removeItem(deleteButton.dataset.deleteItemId);
+    return;
+  }
+
   const button = event.target.closest("[data-item-id]");
   if (!button) return;
   app.selectedId = button.dataset.itemId;
@@ -392,6 +398,38 @@ function addItem() {
   app.selectedId = id;
   setStatus(`Added ${id}.`);
   renderAll();
+}
+
+function removeItem(id) {
+  const index = app.project.items.findIndex((item) => item.id === id);
+  if (index === -1) return;
+  const item = app.project.items[index];
+
+  if (app.project.items.length === 1) {
+    setStatus("At least one item is required.");
+    return;
+  }
+
+  if (!window.confirm(`Remove "${item.name}" and its crop?`)) return;
+
+  app.project.items.splice(index, 1);
+  delete app.project.crops[id];
+  delete app.defaultCrops[id];
+  app.undoStack = app.undoStack
+    .map((state) => ({
+      selectedId: state.selectedId === id ? app.project.items[0]?.id ?? "" : state.selectedId,
+      crops: Object.fromEntries(Object.entries(state.crops).filter(([cropId]) => cropId !== id)),
+    }))
+    .filter((state) => Object.keys(state.crops).length > 0);
+
+  if (app.selectedId === id) {
+    app.selectedId = app.project.items[Math.min(index, app.project.items.length - 1)]?.id ?? "";
+  }
+
+  hideItemError();
+  setStatus(`Removed ${id}.`);
+  renderAll();
+  els.sheetViewport.focus();
 }
 
 function renameSelectedId() {
@@ -552,12 +590,17 @@ function handleCanvasPointerDown(event) {
     return;
   }
 
-  const x = clamp(Math.round(source.x), 0, app.imageWidth - 1);
-  const y = clamp(Math.round(source.y), 0, app.imageHeight - 1);
-  const before = captureCropState();
-  app.project.crops[app.selectedId] = { x, y, w: 1, h: 1 };
-  app.interaction = { type: "draw", start: { x, y }, before };
-  renderAll();
+  if (!isSourcePointInsideImage(source)) return;
+
+  const start = {
+    x: clamp(Math.round(source.x), 0, app.imageWidth - 1),
+    y: clamp(Math.round(source.y), 0, app.imageHeight - 1),
+  };
+  app.interaction = { type: "draw", start, startCanvas: point, before: captureCropState(), changed: false };
+}
+
+function isSourcePointInsideImage(source) {
+  return source.x >= 0 && source.x < app.imageWidth && source.y >= 0 && source.y < app.imageHeight;
 }
 
 function handleCanvasPointerMove(event) {
@@ -577,7 +620,14 @@ function handleCanvasPointerMove(event) {
 
   const source = canvasToSource(point.x, point.y);
   if (app.interaction.type === "draw") {
+    if (
+      !app.interaction.changed &&
+      Math.hypot(point.x - app.interaction.startCanvas.x, point.y - app.interaction.startCanvas.y) < 3
+    ) {
+      return;
+    }
     setCropFromCorners(app.interaction.start, source);
+    app.interaction.changed = true;
   } else if (app.interaction.type === "drag") {
     const dx = Math.round(source.x - app.interaction.start.x);
     const dy = Math.round(source.y - app.interaction.start.y);
@@ -594,7 +644,7 @@ function handleCanvasPointerMove(event) {
 function endCanvasInteraction(event) {
   const interaction = app.interaction;
   app.interaction = null;
-  pushUndoIfChanged(interaction?.before);
+  if (interaction?.type !== "draw" || interaction.changed) pushUndoIfChanged(interaction?.before);
   try {
     els.sheetCanvas.releasePointerCapture(event.pointerId);
   } catch {
@@ -980,6 +1030,7 @@ function downloadBlob(filename, blob) {
 function renderAll() {
   if (!app.initialized) return;
   renderItemList();
+  renderItemThumbnails();
   renderItemFields();
   renderCropInputs();
   renderStatus();
@@ -993,13 +1044,51 @@ function renderItemList() {
   els.itemList.innerHTML = app.project.items
     .map(
       (item) => `
-        <button class="item-button${item.id === app.selectedId ? " selected" : ""}" type="button" data-item-id="${escapeHtml(item.id)}">
-          <strong>${escapeHtml(item.name)}</strong>
-          <span>${escapeHtml(item.id)}</span>
-        </button>
+        <div class="item-row${item.id === app.selectedId ? " selected" : ""}">
+          <button class="item-button" type="button" data-item-id="${escapeHtml(item.id)}">
+            <canvas class="item-thumb" width="44" height="44" data-thumb-item-id="${escapeHtml(item.id)}" aria-hidden="true"></canvas>
+            <span class="item-text">
+              <strong>${escapeHtml(item.name)}</strong>
+              <span>${escapeHtml(item.id)}</span>
+            </span>
+          </button>
+          <details class="item-menu">
+            <summary aria-label="Actions for ${escapeHtml(item.name)}">...</summary>
+            <button class="item-delete" type="button" data-delete-item-id="${escapeHtml(item.id)}">Delete</button>
+          </details>
+        </div>
       `,
     )
     .join("");
+}
+
+function renderItemThumbnails() {
+  for (const canvas of els.itemList.querySelectorAll("[data-thumb-item-id]")) {
+    const id = canvas.dataset.thumbItemId;
+    const crop = app.project.crops[id];
+    const ctx = canvas.getContext("2d");
+    const width = canvas.width;
+    const height = canvas.height;
+    ctx.clearRect(0, 0, width, height);
+    drawChecker(ctx, 0, 0, width, height, 8);
+    if (!crop || !app.image.complete || !app.image.naturalWidth) continue;
+
+    const scale = Math.min(width / crop.w, height / crop.h);
+    const drawWidth = crop.w * scale;
+    const drawHeight = crop.h * scale;
+    ctx.imageSmoothingEnabled = false;
+    ctx.drawImage(
+      app.image,
+      crop.x,
+      crop.y,
+      crop.w,
+      crop.h,
+      (width - drawWidth) / 2,
+      (height - drawHeight) / 2,
+      drawWidth,
+      drawHeight,
+    );
+  }
 }
 
 function renderItemFields() {
